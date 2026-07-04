@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wish-Fulfillment</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght=300;400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Noto+Sans+KR', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #0b0c10;
+            color: #c5c6c7;
+            overflow: hidden; /* 화면 스크롤 절대 방지 */
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* 전체 섹션 컨테이너 */
+        .section {
+            width: 100vw;
+            height: 100vh;
+            display: none; 
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .active-section {
+            display: flex !important;
+        }
+
+        /* 타이틀 효과 */
+        .gradient-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #45f3ff, #d400ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .sub-title {
+            font-size: 1.1rem;
+            color: #66fcf1;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        /* 인트로 설명 박스 */
+        .description-box {
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(69, 243, 255, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            line-height: 1.8;
+            font-size: 1.05rem;
+            word-break: keep-all;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .highlight-text {
+            color: #45f3ff;
+            font-weight: 700;
+            display: block;
+            margin-top: 15px;
+            font-size: 1.15rem;
+        }
+
+        /* 버튼 스타일 */
+        .btn {
+            background: linear-gradient(45deg, #45f3ff, #d400ff);
+            color: #ffffff;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(69, 243, 255, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(212, 0, 255, 0.6);
+        }
+
+        /* 폼 컨테이너 */
+        .form-container {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(31, 40, 51, 0.6);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid #1f2833;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #66fcf1;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            background: #0b0c10;
+            border: 1px solid #45f3ff;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        /* 설문 카드 컨테이너 */
+        .survey-container {
+            width: 100%;
+            max-width: 650px;
+            height: 440px; /* 객관식 보기를 수용하기 위해 높이를 소폭 확장 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .question-card {
+            width: 100%;
+            background: rgba(31, 40, 51, 0.5);
+            border: 1px solid rgba(69, 243, 255, 0.3);
+            padding: 35px 30px;
+            border-radius: 20px;
+            display: none; 
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+        .question-card.active-question {
+            display: flex;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .question-title {
+            font-size: 1.25rem;
+            color: #ffffff;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            text-align: left;
+            word-break: keep-all;
+        }
+
+        /* [타입 1] 5단계 가로 선택바 레이아웃 */
+        .scale-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            margin-bottom: 15px;
+            padding: 0 10px;
+        }
+
+        .scale-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 1;
+            transform: translateY(-50%);
+        }
+
+        .scale-item {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scale-item span {
+            font-size: 0.9rem;
+            color: #66fcf1;
+            font-weight: 700;
+        }
+
+        .scale-item input[type="radio"] {
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border: 2px solid #45f3ff;
+            border-radius: 50%;
+            background: #0b0c10;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .scale-item input[type="radio"]:checked {
+            background: #d400ff;
+            border-color: #d400ff;
+            box-shadow: 0 0 15px #d400ff;
+        }
+
+        .label-container {
+            display: flex;
+            justify-content: space-between;
+            color: #8f9aa7;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            padding: 0 5px;
+        }
+
+        /* [타입 2] 4지선다 객관식 가로/세로 레이아웃 */
+        .multiple-choice-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .choice-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 14px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(69, 243, 255, 0.1);
+            cursor: pointer;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            color: #c5c6c7;
+            transition: all 0.2s ease;
+        }
+
+        .choice-label:hover {
+            background: rgba(69, 243, 255, 0.08);
+            border-color: rgba(69, 243, 255, 0.4);
+        }
+
+        .choice-label input[type="radio"] {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #45f3ff;
+            border-radius: 50%;
+            background: #0b0c10;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .choice-label input[type="radio"]:checked {
+            background: #d400ff;
+            border-color: #d400ff;
+            box-shadow: 0 0 10px #d400ff;
+        }
+
+        .choice-label input[type="radio"]:checked + span {
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        /* 수동 내비게이션 제어 바 */
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 650px;
+            margin-top: 20px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid #45f3ff;
+            color: #45f3ff;
+            padding: 10px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: rgba(69, 243, 255, 0.2);
+        }
+
+        .nav-btn:disabled {
+            border-color: #333;
+            color: #555;
+            cursor: not-allowed;
+        }
+
+        /* 결과 창 상자 */
+        .result-box {
+            max-width: 600px;
+            background: linear-gradient(135deg, rgba(69, 243, 255, 0.1), rgba(212, 0, 255, 0.1));
+            border: 2px solid #45f3ff;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 0 30px rgba(69, 243, 255, 0.2);
+            line-height: 1.8;
+            font-size: 1.2rem;
+            word-break: keep-all;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .gradient-title { font-size: 2.2rem; }
+            .description-box { font-size: 0.95rem; padding: 20px; }
+            .survey-container { height: 500px; }
+            .question-title { font-size: 1.1rem; margin-bottom: 20px; }
+            .choice-label { font-size: 0.85rem; padding: 10px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. 인트로 섹션 -->
+    <div id="intro-section" class="section active-section">
+        <h1 class="gradient-title">Wish-Fulfillment</h1>
+        <p class="sub-title">당신의 무의식이 바라는 완벽한 이상형 찾기</p>
+        
+        <div class="description-box">
+            설명하지 않아도 되는 시간, 나를 완벽하게 이해하는 사람. 
+            풀필은 당신이 밤마다 꿈꾸던 이상형, 당신이 살아온 환경과 당신의 숨겨진 욕구까지 분석하여 
+            이 세상에서 가장 당신과 완벽하게 맞아떨어지는 상대를 찾아냅니다.
+            <span class="highlight-text">가득 찬 사랑 [FulllllFilllll]</span>
+        </div>
+        
+        <button class="btn" onclick="nextSection('intro-section', 'info-section')">시작하기</button>
+    </div>
+
+    <!-- 2. 정보 입력 섹션 -->
+    <div id="info-section" class="section">
+        <h2 class="gradient-title" style="font-size: 2rem; margin-bottom: 30px;">분석 기본 정보</h2>
+        <div class="form-container">
+            <div class="input-group">
+                <label for="userName">이름 (혹은 닉네임)</label>
+                <input type="text" id="userName" placeholder="이름을 입력하세요">
+            </div>
+            <div class="input-group">
+                <label for="userAge">나이</label>
+                <input type="number" id="userAge" placeholder="나이를 입력하세요" min="1">
+            </div>
+            <div class="input-group">
+                <label for="userGender">성별</label>
+                <select id="userGender">
+                    <option value="">선택해주세요</option>
+                    <option value="남성">남성</option>
+                    <option value="여성">여성</option>
+                </select>
+            </div>
+            <button class="btn" style="width: 100%; margin-top: 10px;" onclick="validateInfo()">이상형 매칭 시작</button>
+        </div>
+    </div>
+
+    <!-- 3. 설문 테스트 섹션 (자동 슬라이드 형식) -->
+    <div id="test-section" class="section">
+        <h2 class="gradient-title" style="font-size: 2rem; margin-bottom: 5px;">Deep Analysis</h2>
+        <p class="sub-title" style="margin-bottom: 25px;">무의식 지도 진단 문항</p>
+        
+        <div class="survey-container">
+            <!-- Q13 (5단계 척도) -->
+            <div class="question-card active-question" data-qindex="0">
+                <div class="question-title">Q13. 갈등이 생기면 대화보다 침묵이 더 편합니까?</div>
+                <div class="scale-container">
+                    <div class="scale-line"></div>
+                    <div class="scale-item"><span>1</span><input type="radio" name="q13" value="1" onchange="autoNext()"></div>
+                    <div class="scale-item"><span>2</span><input type="radio" name="q13" value="2" onchange="autoNext()"></div>
+                    <div class="scale-item"><span>3</span><input type="radio" name="q13" value="3" onchange="autoNext()"></div>
+                    <div class="scale-item"><span>4</span><input type="radio" name="q13" value="4" onchange="autoNext()"></div>
+                    <div class="scale-item"><span>5</span><input type="radio" name="q13" value="5" onchange="autoNext()"></div>
+                </div>
+                <div class="label-container"><div>전혀 아니다</div><div>보통이다</div><div>매우 그렇다</div></div>
+            </div>
+
+            <!-- Q56 (5단계 척도) -->
+            <div class="question-card" data-qindex="1">
+                <div class="question-title">Q56. 연인의 거절은 '나에 대한 거부' 같습니까?</div>
+                <div class="scale-container">
+                    <div class="scale-line"></div>
+                    <div class="scale-item"><span>1</span><input type="radio" name="q56" value="1" onchange="autoNext()"></div>
+                    <div class="scale-item"><span>2</span><input type="radio" name="q56" value="2" onchange="autoNext()"></div>
+                    <div class="scale-item"><span>3</span><input type="radio" name="q56" value="3" onchange="autoNext()"></div>
+                    <div class="scale-item"><span>4</span><input type="radio" name="q56" value="4" onchange="autoNext()"></div>
+                    <div class="scale-item"><span>5</span><input type="radio" name="q56" value="5" onchange="autoNext()"></div>
+                </div>
+                <div class="label-container"><div>전혀 아니다</div><div>보통이다</div><div>매우 그렇다</div></div>
+            </div>
+
+            <!-- Q137 (5단계 척도) -->
+            <div class="question-card" data-qindex="2">
+                <div class="question-title">Q137. 집 비밀번호를 아는 사람이 나 외에 또 있는 것이 불편합니까?</div>
+                <div class="scale-container">
+                    <div class="scale-line"></div>
+                    <div class="scale-item"><span>1</span><input type="radio" name="q137" value="1" onchange="autoNext()"></div>
+                    <div class="scale-item"><span>2</span><input type="radio" name="q137" value="2" onchange="autoNext()"></div>
+                    <div class="scale-item"><span>3</span><input type="radio" name="q137" value="3" onchange="autoNext()"></div>
+                    <div class="scale-item"><span>4</span><input type="radio" name="q137" value="4" onchange="autoNext()"></div>
+                    <div class="scale-item"><span>5</span><input type="radio" name="q137" value="5" onchange="autoNext()"></div>
+                </div>
+                <div class="label-container"><div>전혀 아니다</div><div>보통이다</div><div>매우 그렇다</div></div>
+            </div>
+
+            <!-- Q214 (4지선다 객관식 개편) -->
+            <div class="question-card" data-qindex="3">
+                <div class="question-title">Q214. 당신이 성적 쾌감을 극대화할 때, 무의식적으로 가장 집착하는 신체적 행위는 무엇입니까?</div>
+                <div class="multiple-choice-container">
+                    <label class="choice-label">
+                        <input type="radio" name="q214" value="1" onchange="autoNext()">
+                        <span>1) 상대의 움직임이나 소리를 완벽하게 통제하고 억압하는 행위</span>
+                    </label>
+                    <label class="choice-label">
+                        <input type="radio" name="q214" value="2" onchange="autoNext()">
+                        <span>2) 고통, 속박 등 가학적이거나 피학적인 자극을 주고받는 행위</span>
+                    </label>
+                    <label class="choice-label">
+                        <input type="radio" name="q214" value="3" onchange="autoNext()">
+                        <span>3) 특정 신체 부위나 소품, 시각적 구도에 과도하게 몰입하는 행위</span>
+                    </label>
+                    <label class="choice-label">
+                        <input type="radio" name="q214" value="4" onchange="autoNext()">
+                        <span>4) 행위 자체보다 관찰당하거나 관찰하는 정서적 교감에 집착하는 행위</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Q824 (4지선다 객관식 개편 / 최종 문항) -->
+            <div class="question-card" data-qindex="4">
+                <div class="question-title">Q824. 마음 속 깊은 곳에서 발동하는 숨겨진 정복욕이나 죄책감은, 아버지의 어떤 모습과 연결되어 있습니까?</div>
+                <div class="multiple-choice-container">
+                    <label class="choice-label">
+                        <input type="radio" name="q824" value="1" onchange="checkFinish()">
+                        <span>1) 절대 넘어설 수 없을 것 같던 가부장적이고 압도적인 권위</span>
+                    </label>
+                    <label class="choice-label">
+                        <input type="radio" name="q824" value="2" onchange="checkFinish()">
+                        <span>2) 늘 방관하거나 부재하여 나에게 결핍과 갈증을 주었던 무책임함</span>
+                    </label>
+                    <label class="choice-label">
+                        <input type="radio" name="q824" value="3" onchange="checkFinish()">
+                        <span>3) 나약하고 초라하여 오히려 분노와 연민을 동시에 자아내던 모습</span>
+                    </label>
+                    <label class="choice-label">
+                        <input type="radio" name="q824" value="4" onchange="checkFinish()">
+                        <span>4) 도덕적으로 완벽함을 요구하며 숨을 막히게 했던 이중적인 잣대</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 수동 컨트롤러 바 -->
+        <div class="nav-controls">
+            <button id="prev-btn" class="nav-btn" onclick="prevQuestion()" disabled>← 이전 문항</button>
+            <button id="next-btn" class="nav-btn" onclick="nextQuestion()">다음 문항 →</button>
+        </div>
+    </div>
+
+    <!-- 4. 결과 출력 섹션 -->
+    <div id="result-card" class="section">
+        <h2 class="gradient-title" style="font-size: 2.2rem; margin-bottom: 30px;">Analysis Result</h2>
+        <div class="result-box">
+            <p id="result-text"></p>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestionIndex = 0;
+        const totalQuestions = 5;
+
+        // 섹션 이동 로직
+        function nextSection(currentId, nextId) {
+            document.getElementById(currentId).classList.remove('active-section');
+            document.getElementById(nextId).classList.add('active-section');
+        }
+
+        // 초기 필드값 검증 후 진입
+        function validateInfo() {
+            const name = document.getElementById('userName').value;
+            const age = document.getElementById('userAge').value;
+            const gender = document.getElementById('userGender').value;
+
+            if(!name || !age || !gender) {
+                alert("이름, 나이, 성별을 모두 입력해주세요!");
+                return;
+            }
+            nextSection('info-section', 'test-section');
+            updateNavButtons();
+        }
+
+        // 특정 인덱스 질문 보여주기
+        function showQuestion(index) {
+            const cards = document.querySelectorAll('.question-card');
+            cards.forEach(card => card.classList.remove('active-question'));
+            cards[index].classList.add('active-question');
+            currentQuestionIndex = index;
+            updateNavButtons();
+        }
+
+        // 라디오 이벤트 선택 시 즉각 다음 카드 페이드 인
+        function autoNext() {
+            if (currentQuestionIndex < totalQuestions - 1) {
+                setTimeout(() => {
+                    showQuestion(currentQuestionIndex + 1);
+                }, 300);
+            }
+        }
+
+        // 마지막 문항 선택 상태 업데이트
+        function checkFinish() {
+            updateNavButtons();
+        }
+
+        // 이전 카드 이동 버튼
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                showQuestion(currentQuestionIndex - 1);
+            }
+        }
+
+        // 다음 카드 이동 및 예외 알림 처리
+        function nextQuestion() {
+            const currentCard = document.querySelectorAll('.question-card')[currentQuestionIndex];
+            const checked = currentCard.querySelector('input[type="radio"]:checked');
+            
+            if(!checked) {
+                alert("답변을 선택해야 다음 문항으로 이동할 수 있습니다.");
+                return;
+            }
+
+            if (currentQuestionIndex < totalQuestions - 1) {
+                showQuestion(currentQuestionIndex + 1);
+            } else {
+                submitSurvey();
+            }
+        }
+
+        // 하단 내비게이션 버튼 가시성 처리
+        function updateNavButtons() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+
+            prevBtn.disabled = (currentQuestionIndex === 0);
+
+            if (currentQuestionIndex === totalQuestions - 1) {
+                nextBtn.innerText = "최종 결과 제출 ➔";
+            } else {
+                nextBtn.innerText = "다음 문항 ➔";
+            }
+        }
+
+        // 최종 설문 데이터 마감 제출 및 바인딩
+        function submitSurvey() {
+            const q13 = document.querySelector('input[name="q13"]:checked');
+            const q56 = document.querySelector('input[name="q56"]:checked');
+            const q137 = document.querySelector('input[name="q137"]:checked');
+            const q214 = document.querySelector('input[name="q214"]:checked');
+            const q824 = document.querySelector('input[name="q824"]:checked');
+
+            if(!q13 || !q56 || !q137 || !q214 || !q824) {
+                alert("아직 체크하지 않은 문항이 있습니다. 모든 질문에 답해주세요!");
+                return;
+            }
+
+            const name = document.getElementById('userName').value;
+            nextSection('test-section', 'result-card');
+            
+            document.getElementById('result-text').innerText = 
+                `반갑습니다 ${name}님! 당신의 답변을 기반으로 Wish-Fulfillment 프로그램이 무의식 지도를 분석 중입니다. 신비로운 소망의 실현 가능성이 매우 높게 점쳐집니다.`;
+        }
+    </script>
+</body>
+</html>
